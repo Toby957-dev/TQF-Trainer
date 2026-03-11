@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masseversatz TQF Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:#eef0f3; color:#1a1a2e; font-family:'IBM Plex Sans',sans-serif; font-size:14px; min-height:100vh; }
+.page { max-width:1060px; margin:0 auto; padding:28px 18px 80px; }
+
+.header-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+.header-left { display:flex; align-items:center; gap:12px; }
+.logo { width:40px; height:40px; background:#1e4d78; border-radius:3px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.logo svg { width:22px; height:22px; fill:white; }
+h1 { font-size:19px; font-weight:600; color:#111827; line-height:1.2; }
+h1 small { display:block; font-size:11.5px; font-weight:400; color:#6b7280; margin-top:2px; }
+.btn-new { background:#1e4d78; color:#fff; border:none; font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; font-weight:500; padding:9px 20px; border-radius:3px; cursor:pointer; white-space:nowrap; transition:background .15s; }
+.btn-new:hover { background:#163a5c; }
+
+.info-strip { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+.info-box { background:#fff; border:1px solid #d1d9e0; border-radius:3px; padding:6px 12px; font-size:12px; color:#6b7280; }
+.info-box strong { color:#374151; }
+
+.card { background:#fff; border:1px solid #cdd5dd; border-radius:3px; margin-bottom:14px; overflow:hidden; }
+.card-hd { background:#1e4d78; color:#fff; padding:8px 15px; font-size:11.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; }
+.card-hd.green { background:#1a5c38; }
+.card-bd { padding:14px; }
+
+.xt { width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:12px; }
+.xt th { background:#e4eaf0; border:1px solid #b8c4cf; padding:5px 8px; text-align:center; font-size:10.5px; font-weight:600; color:#374151; white-space:nowrap; line-height:1.35; }
+.xt th.lft { text-align:left; }
+.xt td { border:1px solid #d1d9e0; padding:4px 8px; text-align:right; white-space:nowrap; line-height:1.4; }
+.xt td.lbl  { text-align:left; background:#f2f5f8; font-family:'IBM Plex Sans',sans-serif; font-weight:500; color:#374151; }
+.xt td.lbls { text-align:left; background:#fafaf6; font-family:'IBM Plex Sans',sans-serif; color:#78716c; font-size:11px; padding-left:18px; }
+.xt td.ctr  { text-align:center; }
+.xt td.emp  { background:#f8f9fb; }
+
+.c-blue  { color:#1d4ed8; font-weight:500; }
+.c-black { color:#111827; }
+.c-grn   { color:#15803d; font-weight:600; }
+.c-red   { color:#b91c1c; }
+.c-grey  { color:#6b7280; }
+.c-bold  { font-weight:600; }
+
+.th-T { background:#fef3c7 !important; color:#92400e !important; }
+.th-Q { background:#dcfce7 !important; color:#166534 !important; }
+.th-F { background:#dbeafe !important; color:#1e40af !important; }
+
+.badge { display:inline-block; background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; border-radius:2px; padding:1px 8px; font-weight:600; font-size:13px; }
+
+.btn-reveal { width:100%; background:#fff; border:2px dashed #1a5c38; color:#1a5c38; font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:600; padding:12px; border-radius:3px; cursor:pointer; margin-top:12px; transition:background .15s; }
+.btn-reveal:hover { background:#f0fdf4; }
+
+.ans-block { background:#f0fdf4; border:1px solid #86efac; border-radius:3px; padding:13px 15px; }
+.ans-block h4 { font-size:10.5px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:#1a5c38; margin-bottom:5px; }
+.ans-sub { font-size:11px; color:#6b7280; font-family:'IBM Plex Mono',monospace; margin-bottom:10px; }
+.ans-row { display:flex; justify-content:space-between; align-items:baseline; padding:4px 0; border-bottom:1px solid #bbf7d0; font-family:'IBM Plex Mono',monospace; }
+.ans-row:last-child { border-bottom:none; }
+.ans-row .nm { font-family:'IBM Plex Sans',sans-serif; color:#374151; font-size:13px; }
+.ans-row .kg { font-weight:600; color:#15803d; font-size:14.5px; }
+.ans-row .ut { color:#6b7280; font-size:10.5px; margin-left:3px; }
+
+.empty { text-align:center; padding:64px 20px; color:#9ca3af; }
+.empty svg { width:46px; height:46px; margin-bottom:14px; opacity:.3; display:block; margin:0 auto 14px; }
+.empty p { font-size:14px; line-height:1.7; }
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; margin-top:14px; }
+@media(max-width:660px) { .two-col { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-row">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7L12 19.82 4 15.5v-7L12 4.18z"/></svg>
+      </div>
+      <h1>Masseversatz TQF Trainer
+        <small>Keramik &middot; IHK Prüfungsvorbereitung</small>
+      </h1>
+    </div>
+    <button class="btn-new" onclick="generateTask()">&#9654; Neue Aufgabe</button>
+  </div>
+
+  <div class="info-strip">
+    <div class="info-box"><strong>Dichte:</strong> 2,6 (fix)</div>
+    <div class="info-box" style="font-style:italic">Gesamtversatz &middot; Litergewicht &middot; Verflüssiger &middot; TQF-Ziele &middot; Rohstoffwerte werden zufällig generiert</div>
+  </div>
+
+  <div id="area">
+    <div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      <p>Klicke auf <strong>„Neue Aufgabe"</strong><br>um zu beginnen.</p>
+    </div>
+  </div>
+
+</div>
+<script>
+const rndI = (a,b) => Math.floor(a + Math.random()*(b-a+1));
+const rndF = (a,b,d=1) => parseFloat((a + Math.random()*(b-a)).toFixed(d));
+const f2 = (v,d=2) => typeof v==='number' ? v.toFixed(d).replace('.',',') : String(v);
+
+let _task = null;
+
+function generateTask() {
+  const DI = 2.6;
+
+  // Gesamtversatz: runde, realistische Werte
+  const gv_opts = [5000,6000,7000,8000,9000,10000,12000,15000,20000];
+  const GV = gv_opts[rndI(0, gv_opts.length-1)];
+
+  // Litergewicht 1550–1800 g/l, auf 10 gerundet
+  const LG = rndI(155,180)*10;
+
+  // Verflüssiger 0.1–0.4 %
+  const VF = parseFloat((rndI(1,4)*0.1).toFixed(1));
+
+  // TQF – T bleibt im Bereich 48–57
+  let T,Q,F;
+  do { T=rndF(48,57,1); F=rndF(18,32,1); Q=parseFloat((100-T-F).toFixed(1)); } while(Q<8||Q>32);
+
+  // Verhältnis
+  const vK=rndI(1,3), vA=rndI(1,3), vB=rndI(1,3);
+
+  // Rohstoffe – mit einer Nachkommastelle
+  const k_ts=rndF(85,93,1), k_fs=rndF(2,6,1),   k_q=parseFloat((100-k_ts-k_fs).toFixed(1)), k_fe=rndF(7,15,1);
+  const a_ts=rndF(68,82,1), a_fs=rndF(8,16,1),   a_q=parseFloat((100-a_ts-a_fs).toFixed(1)), a_fe=rndF(10,17,1);
+  const b_ts=rndF(58,72,1), b_fs=rndF(12,21,1),  b_q=parseFloat((100-b_ts-b_fs).toFixed(1)), b_fe=rndF(7,14,1);
+  const f_ts=rndF(1,5,1),   f_fs=rndF(76,88,1),  f_q=parseFloat((100-f_ts-f_fs).toFixed(1));
+
+  // Quarz: 35% Chance auf kleine Verunreinigungen (auch mit Nachkommastelle)
+  let qz_ts=0, qz_fs=0, qz_q=100;
+  if(Math.random()<0.35){ qz_ts=rndF(0.5,3,1); qz_fs=rndF(0.5,2,1); qz_q=parseFloat((100-qz_ts-qz_fs).toFixed(1)); }
+
+  _task = {
+    GV, LG, VF, DI, T, Q, F, vK, vA, vB,
+    R:[
+      {nm:'Kaolin',   ts:k_ts, fs:k_fs, q:k_q,  fe:k_fe, tr:parseFloat((100-k_fe).toFixed(1))},
+      {nm:'Ton A',    ts:a_ts, fs:a_fs, q:a_q,  fe:a_fe, tr:parseFloat((100-a_fe).toFixed(1))},
+      {nm:'Ton B',    ts:b_ts, fs:b_fs, q:b_q,  fe:b_fe, tr:parseFloat((100-b_fe).toFixed(1))},
+      {nm:'Feldspat', ts:f_ts, fs:f_fs, q:f_q,  fe:0,    tr:100},
+      {nm:'Quarz',    ts:qz_ts,fs:qz_fs,q:qz_q, fe:0,    tr:100},
+    ]
+  };
+
+  renderTask();
+}
+
+function renderTask() {
+  const {GV,LG,VF,DI,T,Q,F,vK,vA,vB,R} = _task;
+  const [k,a,b,f,qz] = R;
+
+  // Quarz-Zeile: zeige — wenn 0, sonst den Wert
+  const qzTs = qz.ts>0 ? qz.ts : '—';
+  const qzFs = qz.fs>0 ? qz.fs : '—';
+  const qzQ  = qz.q;
+
+  document.getElementById('area').innerHTML = `
+  <div class="card">
+    <div class="card-hd">
+      Aufgabe &mdash; Masseversatzberechnung
+      <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;opacity:.85">
+        Auf Papier ausfüllen &middot; dann Antwort kontrollieren
+      </span>
+    </div>
+    <div class="card-bd">
+      <table class="xt">
+        <thead>
+          <tr>
+            <th class="lft" style="min-width:68px">Ma-%</th>
+            <th colspan="2">Kaolin</th>
+            <th colspan="2">Ton A</th>
+            <th colspan="2">Ton B</th>
+            <th colspan="2">Feldspat</th>
+            <th colspan="2">Quarz</th>
+            <th class="th-T">T</th>
+            <th class="th-Q">Q</th>
+            <th class="th-F">F</th>
+            <th class="lft" colspan="2">Ziele</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">TS</td>
+            <td class="c-blue ctr" colspan="2">${k.ts}</td>
+            <td class="c-blue ctr" colspan="2">${a.ts}</td>
+            <td class="c-blue ctr" colspan="2">${b.ts}</td>
+            <td class="c-blue ctr" colspan="2">${f.ts}</td>
+            <td class="c-blue ctr" colspan="2">${qzTs}</td>
+            <td style="background:#fef9c3"></td><td style="background:#f0fdf4"></td><td style="background:#eff6ff"></td>
+            <td class="lbl c-grey" style="font-size:11px">Gesamtversatz</td>
+            <td class="c-blue c-bold">${GV.toLocaleString('de-DE')}</td>
+          </tr>
+          <tr>
+            <td class="lbl">FS</td>
+            <td class="c-blue ctr" colspan="2">${k.fs}</td>
+            <td class="c-blue ctr" colspan="2">${a.fs}</td>
+            <td class="c-blue ctr" colspan="2">${b.fs}</td>
+            <td class="c-blue ctr" colspan="2">${f.fs}</td>
+            <td class="c-blue ctr" colspan="2">${qzFs}</td>
+            <td class="c-bold ctr" style="background:#fef3c7;color:#92400e">${T}</td>
+            <td class="c-bold ctr" style="background:#dcfce7;color:#166534">${Q}</td>
+            <td class="c-bold ctr" style="background:#dbeafe;color:#1e40af">${F}</td>
+            <td class="lbl c-grey" style="font-size:11px">Litergewicht</td>
+            <td class="c-blue c-bold">${LG}</td>
+          </tr>
+          <tr>
+            <td class="lbl">Q</td>
+            <td class="c-blue ctr" colspan="2">${k.q}</td>
+            <td class="c-blue ctr" colspan="2">${a.q}</td>
+            <td class="c-blue ctr" colspan="2">${b.q}</td>
+            <td class="c-blue ctr" colspan="2">${f.q}</td>
+            <td class="c-blue ctr" colspan="2">${qzQ}</td>
+            <td style="background:#fef9c3"></td><td style="background:#f0fdf4"></td><td style="background:#eff6ff"></td>
+            <td class="lbl c-grey" style="font-size:11px">Verflüssiger</td>
+            <td class="c-blue c-bold">${VF} %</td>
+          </tr>
+          <tr>
+            <td class="lbl c-grey" style="font-size:10.5px;padding-top:7px">Verhältnis</td>
+            <td colspan="11" style="border:none;background:#fff"></td>
+            <td class="lbl c-grey" style="font-size:11px">Dichte</td>
+            <td class="c-black c-bold">${DI}</td>
+          </tr>
+          <tr>
+            <td class="lbl"></td>
+            <td class="ctr c-grey" colspan="2" style="font-size:10.5px">Kaolin</td>
+            <td class="ctr c-grey" colspan="2" style="font-size:10.5px">Ton A</td>
+            <td class="ctr c-grey" colspan="2" style="font-size:10.5px">Ton B</td>
+            <td colspan="5" style="border:none;background:#fff"></td>
+            <td colspan="2" style="border:none;background:#fff"></td>
+          </tr>
+          <tr>
+            <td class="lbl c-grey" style="font-size:10.5px">Verhältnis</td>
+            <td class="ctr" colspan="2"><span class="badge">${vK}</span></td>
+            <td class="ctr" colspan="2"><span class="badge">${vA}</span></td>
+            <td class="ctr" colspan="2"><span class="badge">${vB}</span></td>
+            <td colspan="5" style="border:none;background:#fff"></td>
+            <td colspan="2" style="border:none;background:#fff"></td>
+          </tr>
+          <tr>
+            <td class="lbl">Feuchte</td>
+            <td class="c-blue ctr" colspan="2">${k.fe}</td>
+            <td class="c-blue ctr" colspan="2">${a.fe}</td>
+            <td class="c-blue ctr" colspan="2">${b.fe}</td>
+            <td class="c-blue ctr" colspan="2">&mdash;</td>
+            <td class="c-blue ctr" colspan="2">&mdash;</td>
+            <td colspan="3" style="border:none;background:#fff"></td>
+            <td colspan="2" style="border:none;background:#fff"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <button class="btn-reveal" id="revbtn" onclick="showSolution()">
+        &#9660; &nbsp; Antwort anzeigen
+      </button>
+      <div id="sol"></div>
+    </div>
+  </div>`;
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showSolution() {
+  const {GV,LG,VF,DI,T,Q,F,vK,vA,vB,R} = _task;
+  const [k,a,b,f,qz] = R;
+
+  // === EXAKTE EXCEL-LOGIK ===
+
+  // N9/O9/P9: TS-Anteile der tonigen RST
+  const ratioSum = vK+vA+vB;
+  const N9 = T/ratioSum*vK;
+  const O9 = T/ratioSum*vA;
+  const P9 = T/ratioSum*vB;
+
+  // Zeile 16: Kaolin
+  const F16=N9, G16=(F16/k.ts)*k.fs, H16=(F16/k.ts)*k.q, I16=F16+G16+H16;
+
+  // Zeile 19: Ton A
+  const F19=O9, G19=(F19/a.ts)*a.fs, H19=(F19/a.ts)*a.q, I19=F19+G19+H19;
+
+  // Zeile 22: Ton B
+  const F22=P9, G22=(F22/b.ts)*b.fs, H22=(F22/b.ts)*b.q, I22=F22+G22+H22;
+
+  // Zeile 25: Feldspat (Rest-FS)
+  const G14=F; // FS-Ziel
+  const G25=G14-(G16+G19+G22);
+  const F25=(G25/f.fs)*f.ts, H25=(G25/f.fs)*f.q, I25=F25+G25+H25;
+
+  // Zeile 28: Quarz (Rest-Q) – jetzt mit echten Quarz-Werten
+  const H14=Q; // Q-Ziel
+  const H28=H14-(H16+H19+H22+H25);
+  // Quarz kann jetzt TS und FS haben
+  const F28 = qz.q>0 ? (H28/qz.q)*qz.ts : 0;
+  const G28 = qz.q>0 ? (H28/qz.q)*qz.fs : 0;
+  const I28 = F28+G28+H28;
+
+  // Summe Zeile 32
+  const F32=F16+F19+F22+F25+F28;
+  const G32=G16+G19+G22+G25+G28;
+  const H32=H16+H19+H22+H25+H28;
+  const I32=F32+G32+H32;
+
+  // Iteration: |F32 - T_ziel| > 0.1
+  const needsIter = Math.abs(F32-T)>0.1;
+
+  let F17,G17,H17,I17, F26,G26,H26,I26, F29,G29,H29,I29, F34,G34,H34,I34;
+  F17=G17=H17=I17=F26=G26=H26=I26=F29=G29=H29=I29=F34=G34=H34=I34='';
+
+  if(needsIter){
+    F17=F16-(F32-T); G17=(F17/k.ts)*k.fs; H17=(F17/k.ts)*k.q; I17=F17+G17+H17;
+    G26=G14-(G17+G19+G22); F26=(G26/f.fs)*f.ts; H26=(G26/f.fs)*f.q; I26=F26+G26+H26;
+    const H29v=H14-(H17+H19+H22+H26);
+    F29=qz.q>0?(H29v/qz.q)*qz.ts:0;
+    G29=qz.q>0?(H29v/qz.q)*qz.fs:0;
+    H29=H29v; I29=F29+G29+H29;
+    F34=F17+F19+F22+F26+F29; G34=G17+G19+G22+G26+G29;
+    H34=H17+H19+H22+H26+H29; I34=F34+G34+H34;
+  }
+
+  // Einwaage trocken & feucht
+  const J34=GV;
+  const use=(a,b)=>needsIter?b:a;
+  const J16=(use(I16,I17)/100)*J34, K16=(use(I16,I17)/k.tr)*J34;
+  const J19=(I19/100)*J34,           K19=(I19/a.tr)*J34;
+  const J22=(I22/100)*J34,           K22=(I22/b.tr)*J34;
+  const J25=(use(I25,I26)/100)*J34,  K25=(use(I25,I26)/f.tr)*J34;
+  const J28=(use(I28,I29)/100)*J34,  K28=(use(I28,I29)/qz.tr)*J34;
+  const K34=K16+K19+K22+K25+K28;
+
+  // Wasserbilanz (exakt aus Excel)
+  const O17=(LG-1000)*(DI/(DI-1));
+  const Q17=(100/LG)*O17;
+  const S15=(GV/Q17)*100;       // Masse feucht
+  const O19=LG-O17;
+  const Q19=(100/LG)*O19;
+  const S19=(GV/Q17)*Q19;       // Anmachwasser kg
+  const Q26=K34-GV;             // Feuchte in RST
+  const S26=S19-Q26;            // Wasserzusatz
+  const verfKg=GV*VF/100;
+
+  const chk=(v,t,tol=0.3)=>Math.abs(v-t)<tol?'c-grn':'c-red';
+
+  const rows=[
+    {nm:'Kaolin',   F:F16,G:G16,H:H16,I:I16,J:J16,K:K16, fi:F17,gi:G17,hi:H17,ii:I17,ki:K16, hasIter:needsIter},
+    {nm:'Ton A',    F:F19,G:G19,H:H19,I:I19,J:J19,K:K19, fi:'', gi:'', hi:'', ii:'', ki:K19,  hasIter:false},
+    {nm:'Ton B',    F:F22,G:G22,H:H22,I:I22,J:J22,K:K22, fi:'', gi:'', hi:'', ii:'', ki:K22,  hasIter:false},
+    {nm:'Feldspat', F:F25,G:G25,H:H25,I:I25,J:J25,K:K25, fi:F26,gi:G26,hi:H26,ii:I26,ki:K25, hasIter:needsIter},
+    {nm:'Quarz',    F:F28,G:G28,H:H28,I:I28,J:J28,K:K28, fi:F29,gi:G29,hi:H29,ii:I29,ki:K28, hasIter:needsIter},
+  ];
+
+  document.getElementById('sol').innerHTML = `
+  <div class="card" style="margin-top:12px">
+    <div class="card-hd green">&#10003; Musterlösung</div>
+    <div class="card-bd">
+      <table class="xt">
+        <thead>
+          <tr>
+            <th class="lft">Rohstoff</th>
+            <th>Iter.</th>
+            <th>TS in %</th>
+            <th>F in %</th>
+            <th>Q in %</th>
+            <th>Anteil trocken<br><span style="font-weight:400">in Ma-%</span></th>
+            <th>Einwaage trocken<br><span style="font-weight:400">in kg</span></th>
+            <th>Einwaage feucht<br><span style="font-weight:400">in kg</span></th>
+          </tr>
+          <tr style="background:#eff6ff">
+            <td class="lbl" style="font-size:11px;color:#1d4ed8">Ziel</td>
+            <td></td>
+            <td class="ctr c-blue c-bold">${T}</td>
+            <td class="ctr c-blue c-bold">${F}</td>
+            <td class="ctr c-blue c-bold">${Q}</td>
+            <td></td>
+            <td class="ctr c-blue c-bold">${GV.toLocaleString('de-DE')}</td>
+            <td></td>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td class="lbl">${r.nm}</td>
+              <td></td>
+              <td class="c-black">${f2(r.F)}</td>
+              <td class="c-black">${f2(r.G)}</td>
+              <td class="c-black">${f2(r.H)}</td>
+              <td class="c-black c-bold">${f2(r.I,3)}</td>
+              <td class="c-black">${f2(r.J)}</td>
+              <td class="${needsIter?'c-grey':'c-grn c-bold'}">${f2(r.K)}</td>
+            </tr>
+            <tr style="background:#fffbeb">
+              <td class="lbls">${r.hasIter&&r.fi!==''?'&#8594; 1.Iter.':'1.Iter.'}</td>
+              <td class="ctr" style="font-size:11px;color:#92400e">${r.hasIter&&r.fi!==''?'&#10003;':''}</td>
+              <td class="${r.hasIter&&r.fi!==''?'c-black':'c-grey'}">${r.hasIter&&r.fi!==''?f2(r.fi):'&mdash;'}</td>
+              <td class="${r.hasIter&&r.fi!==''?'c-black':'c-grey'}">${r.hasIter&&r.gi!==''?f2(r.gi):'&mdash;'}</td>
+              <td class="${r.hasIter&&r.fi!==''?'c-black':'c-grey'}">${r.hasIter&&r.hi!==''?f2(r.hi):'&mdash;'}</td>
+              <td class="${r.hasIter&&r.ii!==''?'c-black c-bold':'c-grey'}">${r.hasIter&&r.ii!==''?f2(r.ii,3):'&mdash;'}</td>
+              <td></td>
+              <td class="${needsIter?'c-grn c-bold':'c-grey'}">${needsIter?f2(r.ki):'&mdash;'}</td>
+            </tr>
+          `).join('')}
+          <tr style="border-top:2px solid #6b7280;background:#f2f5f8">
+            <td class="lbl c-bold">Summe</td>
+            <td></td>
+            <td class="c-bold ${chk(F32,T)}">${f2(F32)}</td>
+            <td class="c-bold ${chk(G32,F)}">${f2(G32)}</td>
+            <td class="c-bold ${chk(H32,Q)}">${f2(H32)}</td>
+            <td class="c-bold">${f2(I32,3)}</td>
+            <td class="c-bold">${f2(J16+J19+J22+J25+J28)}</td>
+            <td class="${needsIter?'c-grey':'c-grn c-bold'}">${f2(K34)}</td>
+          </tr>
+          <tr style="background:#fffbeb">
+            <td class="lbls c-bold">1. Iteration</td>
+            <td></td>
+            <td class="c-bold ${needsIter?chk(F34,T):''}">${needsIter?f2(F34):'&mdash;'}</td>
+            <td class="c-bold ${needsIter?chk(G34,F):''}">${needsIter?f2(G34):'&mdash;'}</td>
+            <td class="c-bold ${needsIter?chk(H34,Q):''}">${needsIter?f2(H34):'&mdash;'}</td>
+            <td class="c-bold">${needsIter?f2(I34,3):'&mdash;'}</td>
+            <td></td>
+            <td class="${needsIter?'c-grn c-bold':'c-grey'}">${needsIter?f2(K34):'&mdash;'}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="two-col">
+        <table class="xt">
+          <thead>
+            <tr><th colspan="4" class="lft">Wasserbilanz</th></tr>
+            <tr>
+              <th class="lft">Kenngröße</th>
+              <th>Litergewicht g/l</th>
+              <th>Ma-%</th>
+              <th>Einwaage kg</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl" style="font-size:11px">Masse feucht</td>
+              <td class="c-black">${LG}</td>
+              <td class="c-black">100</td>
+              <td class="c-black c-bold">${f2(S15)}</td>
+            </tr>
+            <tr>
+              <td class="lbl" style="font-size:11px">Masse trocken</td>
+              <td class="c-black">${f2(GV/S15*LG)}</td>
+              <td class="c-black">${f2(Q17)}</td>
+              <td class="c-black c-bold">${f2(GV)}</td>
+            </tr>
+            <tr>
+              <td class="lbl" style="font-size:11px">Anmachwasser</td>
+              <td class="c-black">${f2(O19)}</td>
+              <td class="c-black">${f2(Q19)}</td>
+              <td class="c-black c-bold">${f2(S19)}</td>
+            </tr>
+            <tr style="background:#fef9c3">
+              <td colspan="3" class="lbl" style="font-size:11px;color:#92400e">Feuchte im Rohstoff</td>
+              <td class="c-bold" style="color:#92400e">${f2(Q26)}</td>
+            </tr>
+            <tr style="background:#dbeafe;border-top:2px solid #93c5fd">
+              <td colspan="3" class="lbl" style="font-size:11px;color:#1d4ed8;font-weight:600">Wasserzusatz</td>
+              <td class="c-bold c-blue">${f2(S26)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="lbl c-grey" style="font-size:10.5px">Verflüssiger (auf Masse trocken)</td>
+              <td class="c-black c-bold">${f2(verfKg)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="ans-block">
+          <h4>Antwort: Einwaage für feuchte Rohstoffe</h4>
+          <div class="ans-sub">${GV.toLocaleString('de-DE')} kg mit ${LG} g/l Litergewicht</div>
+          ${rows.map(r=>`
+            <div class="ans-row">
+              <span class="nm">${r.nm}</span>
+              <span><span class="kg">${f2(r.ki)}</span><span class="ut">kg</span></span>
+            </div>
+          `).join('')}
+          <div class="ans-row" style="margin-top:7px;padding-top:7px;border-top:2px solid #86efac">
+            <span class="nm c-bold">Wasserzusatz</span>
+            <span><span class="kg" style="color:#1d4ed8">${f2(S26)}</span><span class="ut">kg</span></span>
+          </div>
+          <div class="ans-row">
+            <span class="nm c-grey" style="font-size:11.5px">Verflüssiger</span>
+            <span><span style="color:#6b7280">${f2(verfKg)}</span><span class="ut">kg</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('revbtn').style.display='none';
+  document.getElementById('sol').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
